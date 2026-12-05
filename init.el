@@ -1,0 +1,211 @@
+;;; init.el --- -*- lexical-binding: t; no-byte-compile: t; -*-
+
+(with-eval-after-load 'warnings
+  (add-to-list 'warning-suppress-log-types
+               '(files missing-lexbind-cookie)))
+
+(when (eq system-type 'windows-nt)
+  (setq shell-file-name "pwsh.exe")
+  (setq shell-command-switch "-Command"))
+
+(setq inhibit-startup-message t)
+
+(setq default-directory "~/")
+(setq user-emacs-directory "~/.config/emacs/")
+(setq custom-file "~/.config/emacs/custom.el")
+
+(setq-default compilation-scroll-output t)
+
+(setq-default tab-width 4)
+(setq-default indent-tabs-mode nil)
+
+(setq-default truncate-lines t)
+(setq-default word-wrap nil)
+
+(setq scroll-conservatively 101)
+
+(global-eldoc-mode -1)
+(fringe-mode -1)
+(column-number-mode 1)
+(windmove-default-keybindings)
+
+(setopt use-short-answers t)
+
+(make-directory "~/.local/share/emacs/auto-save/" t)
+(make-directory "~/.local/share/emacs/backups/" t)
+(setq backup-directory-alist '(("." . "~/.local/share/emacs/backups/")))
+(setq auto-save-file-name-transforms '((".*" "~/.local/share/emacs/auto-save/" t)))
+
+(setq dired-listing-switches "-lAh")
+
+(set-fontset-font t 'emoji (font-spec :family "Segoe UI Symbol") nil 'prepend)
+
+(setq display-line-numbers-width-start t)
+(setq display-line-numbers-grow-only t)
+(global-display-line-numbers-mode)
+
+(add-hook 'display-line-numbers-mode-hook
+          (lambda ()
+            (setq display-line-numbers 'relative)))
+
+;;; c-mode
+(setq-default c-basic-offset 4)
+
+(add-hook 'c-mode-hook
+          (lambda ()
+            (interactive)
+            (c-toggle-comment-style -1)))
+
+;;; modes
+(add-to-list 'load-path "~/.config/emacs/local")
+(require 'jai-mode)
+(require 'odin-mode)
+(require 'simpc-mode)
+
+(add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
+(add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode))
+
+;;; keymaps
+(keymap-global-set "C-," 'duplicate-line)
+(keymap-global-set "C-x C-g" 'find-file-at-point)
+
+;;; elpaca
+(load-file "~/.config/emacs/elpaca.el")
+
+(elpaca elpaca-use-package
+  (elpaca-use-package-mode))
+
+(add-hook 'elpaca-after-init-hook (lambda () (load custom-file 'noerror) ))
+
+;;; packages
+(use-package naysayer-theme
+  :ensure t
+  :config
+  (load-theme 'naysayer t)
+
+  (defface my-number-face
+    '((t (:foreground "#7ad0c6")))
+    "Face for numeric literals.")
+
+  (add-hook 'prog-mode-hook
+            (lambda ()
+              (font-lock-add-keywords
+               nil
+               '(("\\b0[xX][0-9a-fA-F]+\\b" . 'my-number-face)
+                 ("\\b[0-9]+\\.?[0-9]*\\(?:[eE][+-]?[0-9]+\\)?[fFuUlL]*\\b" . 'my-number-face)))))
+
+  (custom-set-faces
+   '(font-lock-number-face ((t (:inherit my-number-face))))
+   '(font-lock-constant-face ((t (:inherit my-number-face))))))
+
+(use-package corfu
+  :ensure t
+  :custom
+  (corfu-auto t)
+  (corfu-auto-delay 0.2)
+  (corfu-auto-trigger ".")
+  (corfu-quit-no-match 'separator)
+
+  :init
+  (global-corfu-mode)
+
+  ;; :config
+  ;;  (setq global-corfu-minibuffer
+  ;;	(lambda ()
+  ;;         (not (or (bound-and-true-p mct--active)
+  ;;                  (bound-and-true-p vertico--input)
+  ;;                  (eq (current-local-map) read-passwd-map))))))
+  )
+
+(use-package orderless
+  :ensure t
+  :custom
+  (orderless-component-separator #'orderless-escapable-split-on-space)
+  (completion-styles '(orderless basic))
+  (completion-category-overrides '((file (styles partial-completion))))
+  (completion-category-defaults nil)
+  (completion-pcm-leading-wildcard t))
+
+(use-package magit
+  :ensure t
+  :after cl-lib
+  :config
+  (keymap-global-set "C-c m s" 'magit-status)
+  (keymap-global-set "C-c m l" 'magit-log))
+
+(use-package emacs
+  :custom
+  ;; vertico
+  (context-menu-mode t)
+  (enable-recursive-minibuffers t)
+  (minibuffer-prompt-properties
+   '(read-only t cursor-intangible t face minibuffer-prompt))
+
+  ;; corfu
+  (tab-always-indent 'complete))
+
+
+;;; personal functions
+(defun my/preview-fonts ()
+  "Preview fonts."
+  (interactive)
+  (let ((buf (get-buffer-create "*Font Preview*"))
+        (fonts (sort (delete-dups (font-family-list)) #'string<)))
+    (with-current-buffer buf
+      (let ((inhibit-read-only t))
+        (erase-buffer)
+        (dolist (font fonts)
+          (let ((start (point)))
+            (insert (format "%s\n" font))
+            (insert "The quick brown fox jumps over the lazy dog.\n")
+            (insert "0123456789 !@#$%^&*() {} []\n\n")
+            (put-text-property
+             start (- (point) 1)
+             'face `(:family ,font :height 180))))
+        (goto-char (point-min))))
+    (pop-to-buffer buf)
+    (message "Found %d font families" (length fonts))))
+
+(defun my/reload-personal-config ()
+  "Reload personal config."
+  (interactive)
+  (load-file user-init-file))
+
+(defun my/open-personal-config ()
+  "Open personal config file."
+  (interactive)
+  (find-file (expand-file-name "init.el" user-emacs-directory)))
+
+; (use-package org
+;   :ensure nil
+;   :config
+;   (setq org-log-into-drawer t)
+;   (setq org-todo-keywords
+; 	'((sequence "TODO(t)" "STRT(s)" "WAIT(w@/!)" "|" "DONE(d!)" "CANCELLED(c@)" )))
+;   (setq org-todo-keyword-faces
+; 	'(("TODO"	. (:foreground "Pink"		:weight bold))
+; 	  ("DONE"	. (:foreground "PaleGreen"	:weight bold))
+; 	  ("STRT"	. (:inherit outline-6		:weight bold))
+; 	  ("WAIT"	. (:foreground "Yellow"		:weight bold))
+; 	  ("CANCELED"	. (:foreground "Gray"		:weight bold)))))
+;
+; (use-package org-agenda
+;   :ensure nil
+;   :bind
+;   ("C-c a" . org-agenda))
+;
+; (use-package org-capture
+;   :ensure nil
+;   :bind
+;   ("C-c c" . org-capture)
+;   :custom
+;   (org-startup-indented t)
+;   (org-log-redeadline t)
+;   (org-log-reschedule t)
+;   (org-default-notes-file "~/org/personal.org")
+;   (org-agenda-files '("~/org/"))
+;   (org-capture-templates '(("t" "Task" entry (file+headline "" "Tasks")
+; 			    "* TODO %?\n%u\n%a")
+; 			   ("w" "Task" entry (file+olp+datetree "~/org/work.org")
+; 			    "* TODO %?\nSCHEDULED: %t\n" ))))
+;; (setenv "GROFF_NO_SGR" "1")
