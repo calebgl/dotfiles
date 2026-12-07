@@ -57,7 +57,7 @@
             (c-toggle-comment-style -1)))
 
 ;;; modes
-(add-to-list 'load-path "~/.config/emacs/local")
+(add-to-list 'load-path "~/.config/emacs/local/")
 (require 'jai-mode)
 (require 'odin-mode)
 (require 'simpc-mode)
