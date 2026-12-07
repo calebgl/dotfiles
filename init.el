@@ -146,6 +146,16 @@
 
 
 ;;; personal functions
+(defun my/open-personal-config ()
+  "Open personal config."
+  (interactive)
+  (find-file user-init-file))
+
+(defun my/reload-personal-config ()
+  "Reload personal config."
+  (interactive)
+  (load-file user-init-file))
+
 (defun my/preview-fonts ()
   "Preview fonts."
   (interactive)
@@ -166,15 +176,6 @@
     (pop-to-buffer buf)
     (message "Found %d font families" (length fonts))))
 
-(defun my/reload-personal-config ()
-  "Reload personal config."
-  (interactive)
-  (load-file user-init-file))
-
-(defun my/open-personal-config ()
-  "Open personal config file."
-  (interactive)
-  (find-file (expand-file-name "init.el" user-emacs-directory)))
 
 ; (use-package org
 ;   :ensure nil
