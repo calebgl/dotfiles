@@ -1,6 +1,5 @@
 ;;; early-init.el --- -*- lexical-binding: t; -*-
 
-
 (when (eq system-type 'gnu/linux)
   (push '(font . "UbuntuMono Nerd Font-16.5") default-frame-alist)
   (push '(fullscreen . maximized) default-frame-alist)

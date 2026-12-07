@@ -14,20 +14,20 @@
 (setq user-emacs-directory "~/.config/emacs/")
 (setq custom-file "~/.config/emacs/custom.el")
 
-(setq-default compilation-scroll-output t)
-
-(setq-default tab-width 4)
-(setq-default indent-tabs-mode nil)
-
-(setq-default truncate-lines t)
-(setq-default word-wrap nil)
-
-(setq scroll-conservatively 101)
-
 (global-eldoc-mode -1)
 (fringe-mode -1)
 (column-number-mode 1)
 (windmove-default-keybindings)
+
+(setq-default tab-width 4)
+(setq-default indent-tabs-mode nil)
+(setq-default truncate-lines t)
+(setq-default word-wrap nil)
+
+(setq-default compilation-scroll-output t)
+
+(setq scroll-conservatively 101)
+(setq view-read-only t)
 
 (setopt use-short-answers t)
 
