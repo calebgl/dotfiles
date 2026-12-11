@@ -6,7 +6,7 @@
  ;; If there is more than one, they won't work right.
  '(grep-command "rg --vimgrep -. -G .git -G node_modules ")
  '(next-screen-context-lines 10)
- '(scroll-margin 8)
+ '(scroll-margin 4)
  '(scroll-preserve-screen-position 1)
  '(warning-suppress-log-types
    '((files missing-lexbind-cookie
