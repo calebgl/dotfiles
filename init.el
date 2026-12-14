@@ -80,6 +80,8 @@
 (elpaca elpaca-use-package
   (elpaca-use-package-mode))
 
+(elpaca-wait)
+
 (add-hook 'elpaca-after-init-hook (lambda () (load custom-file 'noerror) ))
 
 ;;; packages
