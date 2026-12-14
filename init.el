@@ -56,15 +56,6 @@
             (interactive)
             (c-toggle-comment-style -1)))
 
-;;; modes
-(add-to-list 'load-path "~/.config/emacs/local/")
-(require 'jai-mode)
-(require 'odin-mode)
-(require 'simpc-mode)
-
-(add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
-(add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode))
-
 ;;; keymaps
 (keymap-global-set "C-," 'duplicate-line)
 (keymap-global-set "C-x C-g" 'find-file-at-point)
@@ -95,25 +86,33 @@
 (add-hook 'elpaca-after-init-hook (lambda () (load custom-file 'noerror) ))
 
 ;;; packages
-(use-package naysayer-theme
-  :ensure t
+(use-package jai-mode
+  :ensure nil
+  :load-path "~/.config/emacs/local/"
+  :hook ((jai-mode-hook . my/setup-whitespace-handling)))
+
+(use-package odin-mode
+  :ensure nil
+  :load-path "~/.config/emacs/local/"
+  :hook ((odin-mode-hook . my/setup-whitespace-handling)))
+
+(use-package simpc-mode
+  :ensure nil
+  :load-path "~/.config/emacs/local/"
+  :hook ((simpc-mode-hook . my/setup-whitespace-handling))
   :config
-  (load-theme 'naysayer t)
+  (add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
+  (add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode)))
 
-  (defface my-number-face
-    '((t (:foreground "#7ad0c6")))
-    "Face for numeric literals.")
+(use-package lua-mode
+  :ensure t
+  :hook ((lua-mode-hook . my/setup-whitespace-handling)
+         (lua-mode-hook . (lambda () (setq indent-tabs-mode t)))))
 
-  (add-hook 'prog-mode-hook
-            (lambda ()
-              (font-lock-add-keywords
-               nil
-               '(("\\b0[xX][0-9a-fA-F]+\\b" . 'my-number-face)
-                 ("\\b[0-9]+\\.?[0-9]*\\(?:[eE][+-]?[0-9]+\\)?[fFuUlL]*\\b" . 'my-number-face)))))
+(use-package emacs-lisp-mode
+  :ensure nil
+  :hook ((emacs-lisp-mode . my/setup-whitespace-handling)))
 
-  (custom-set-faces
-   '(font-lock-number-face ((t (:inherit my-number-face))))
-   '(font-lock-constant-face ((t (:inherit my-number-face))))))
 
 (use-package corfu
   :ensure t
@@ -199,7 +198,7 @@
 ;   :config
 ;   (setq org-log-into-drawer t)
 ;   (setq org-todo-keywords
-; 	'((sequence "TODO(t)" "STRT(s)" "WAIT(w@/!)" "|" "DONE(d!)" "CANCELLED(c@)" )))
+; '((sequence "TODO(t)" "STRT(s)" "WAIT(w@/!)" "|" "DONE(d!)" "CANCELLED(c@)" )))
 ;   (setq org-todo-keyword-faces
 ; 	'(("TODO"	. (:foreground "Pink"		:weight bold))
 ; 	  ("DONE"	. (:foreground "PaleGreen"	:weight bold))
