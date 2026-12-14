@@ -118,10 +118,10 @@
 (use-package corfu
   :ensure t
   :custom
-  (corfu-auto t)
-  (corfu-auto-delay 0.2)
-  (corfu-auto-trigger ".")
   (corfu-quit-no-match 'separator)
+
+  :bind
+  (:map corfu-map ("C-y" . corfu-complete))
 
   :init
   (global-corfu-mode)
