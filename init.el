@@ -161,6 +161,14 @@
   ;; corfu
   (tab-always-indent 'complete))
 
+(use-package man
+  :ensure nil
+  :config
+  (require 'ansi-osc)
+  (defun my/man-apply-osc (&rest _)
+    (let ((ansi-osc-handlers '(("8" . ansi-osc-hyperlink-handler))))
+      (ansi-osc-apply-on-region (point-min) (point-max))))
+  (advice-add 'Man-fontify-manpage :before #'my/man-apply-osc))
 
 ;;; personal functions
 (defun my/open-personal-config ()
@@ -193,6 +201,28 @@
     (pop-to-buffer buf)
     (message "Found %d font families" (length fonts))))
 
+
+
+(defun my/man-osc-hyperlink (_ text)
+  (when ansi-osc-hyperlink--state
+    (let ((start (car ansi-osc-hyperlink--state))
+          (url (cdr ansi-osc-hyperlink--state)))
+      (when (string-match "\\`man:\\(.+\\)" url)
+        (let ((page (match-string 1 url)))
+          (make-text-button start (point)
+                            'action (lambda (_) (man page))
+                            'follow-link t)))))
+  (setq ansi-osc-hyperlink--state
+        (and (string-match ";\\(.+\\)" text)
+             (cons (point-marker) (match-string-no-properties 1 text)))))
+
+(defun my/man-apply-osc ()
+  (let ((inhibit-read-only t)
+        (ansi-osc-handlers '(("8" . my/man-osc-hyperlink))))
+    (ansi-osc-apply-on-region (point-min) (point-max))))
+
+
+(add-hook 'comint-output-filter-functions 'comint-osc-process-output)
 
 ;;; keymaps
 (keymap-global-set "C-c c o" 'my/open-personal-config)
