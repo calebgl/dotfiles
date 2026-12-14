@@ -148,7 +148,9 @@
   :after cl-lib
   :config
   (keymap-global-set "C-c m s" 'magit-status)
-  (keymap-global-set "C-c m l" 'magit-log))
+  (keymap-global-set "C-c m l" 'magit-log)
+  (setq magit-keep-region-overlay t)
+  (setq magit-auto-revert-mode nil))
 
 (use-package emacs
   :custom
