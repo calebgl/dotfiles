@@ -202,6 +202,21 @@
     (message "Found %d font families" (length fonts))))
 
 
+(defun my/scroll-half-screen-up ()
+  "The golden ratio scroll according to me."
+  (interactive)
+  (condition-case nil
+      (scroll-down (/ (window-height) 2))
+    (beginning-of-buffer
+     (goto-char (point-min)))))
+
+(defun my/scroll-half-screen-down ()
+  "The golden ratio scroll according to me."
+  (interactive)
+  (condition-case nil
+      (scroll-up (/ (window-height) 2))
+    (end-of-buffer
+     (goto-char (point-max)))))
 
 (defun my/man-osc-hyperlink (_ text)
   (when ansi-osc-hyperlink--state
@@ -227,6 +242,9 @@
 ;;; keymaps
 (keymap-global-set "C-c c o" 'my/open-personal-config)
 (keymap-global-set "C-c c r" 'my/reload-personal-config)
+
+(keymap-global-set "C-v" 'my/scroll-half-screen-down)
+(keymap-global-set "M-v" 'my/scroll-half-screen-up)
 
 (keymap-global-set "C-,"     'duplicate-dwim)
 (keymap-global-set "C-x C-g" 'find-file-at-point)
