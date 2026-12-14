@@ -236,6 +236,11 @@
         (ansi-osc-handlers '(("8" . my/man-osc-hyperlink))))
     (ansi-osc-apply-on-region (point-min) (point-max))))
 
+(defun my/setup-whitespace-handling ()
+  "Delete trailing whitespace"
+  (interactive)
+  (whitespace-mode 1)
+  (add-to-list 'write-file-functions 'delete-trailing-whitespace))
 
 (add-hook 'comint-output-filter-functions 'comint-osc-process-output)
 
