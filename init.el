@@ -110,6 +110,10 @@
   :ensure nil
   :hook ((emacs-lisp-mode . my/setup-whitespace-handling)))
 
+(use-package naysayer-theme
+  :ensure (naysayer-theme :host github :repo "calebgl/naysayer-theme.el" )
+  :config
+  (load-theme 'naysayer t))
 
 (use-package corfu
   :ensure t
