@@ -68,6 +68,23 @@
 ;;; keymaps
 (keymap-global-set "C-," 'duplicate-line)
 (keymap-global-set "C-x C-g" 'find-file-at-point)
+;;; font-faces
+(defconst number-hex-rx (rx symbol-start "0" (any "xX") (+ hex-digit)))
+(defconst number-binary-rx (rx symbol-start "0" (any "bB") (+ (any "01"))))
+(defconst number-rx
+  (rx symbol-start
+      (opt (any "-+"))
+      (group (and (+ digit) (opt (and (any "eE") (opt (any "-+")) (+ digit))))
+             (opt (and (any "_" "A-Z" "a-z") (* (any "_" "A-Z" "a-z" "0-9")))))
+      symbol-end))
+
+(add-hook 'prog-mode-hook
+          (lambda ()
+            (font-lock-add-keywords
+             nil
+             `((,number-rx        . (1 'font-lock-number-face))
+               (,number-binary-rx . 'font-lock-number-face)
+               (,number-hex-rx    . 'font-lock-number-face)))))
 
 ;;; elpaca
 (load-file "~/.config/emacs/elpaca.el")
