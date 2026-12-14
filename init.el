@@ -56,9 +56,6 @@
             (interactive)
             (c-toggle-comment-style -1)))
 
-;;; keymaps
-(keymap-global-set "C-," 'duplicate-line)
-(keymap-global-set "C-x C-g" 'find-file-at-point)
 ;;; font-faces
 (defconst number-hex-rx (rx symbol-start "0" (any "xX") (+ hex-digit)))
 (defconst number-binary-rx (rx symbol-start "0" (any "bB") (+ (any "01"))))
@@ -192,6 +189,13 @@
     (pop-to-buffer buf)
     (message "Found %d font families" (length fonts))))
 
+
+;;; keymaps
+(keymap-global-set "C-c c o" 'my/open-personal-config)
+(keymap-global-set "C-c c r" 'my/reload-personal-config)
+
+(keymap-global-set "C-,"     'duplicate-dwim)
+(keymap-global-set "C-x C-g" 'find-file-at-point)
 
 ; (use-package org
 ;   :ensure nil
