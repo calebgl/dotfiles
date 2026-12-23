@@ -1,0 +1,7 @@
+mango|symlink|.config
+nvim|symlink|.config
+fish|symlinkls|.config
+tmux|symlink|.config
+emacs|symlinkls|.config
+ghostty|symlink|.config
+#foot|symlink|.config

@@ -1,5 +1,8 @@
 ;;; init.el --- -*- lexical-binding: t; no-byte-compile: t; -*-
 
+;; (set-frame-font "UbuntuMono Nerd Font-16.5" t t)
+;; (set-frame-font "Iosevka Nerd Font Mono-16.5" t t)
+
 (with-eval-after-load 'warnings
   (add-to-list 'warning-suppress-log-types
                '(files missing-lexbind-cookie)))
@@ -36,7 +39,8 @@
 (setq backup-directory-alist '(("." . "~/.local/share/emacs/backups/")))
 (setq auto-save-file-name-transforms '((".*" "~/.local/share/emacs/auto-save/" t)))
 
-(setq dired-listing-switches "-lAh")
+(setq dired-listing-switches "-lAh --group-directories-first")
+(setq-default dired-dwim-target t)
 
 (set-fontset-font t 'emoji (font-spec :family "Segoe UI Symbol") nil 'prepend)
 
@@ -88,20 +92,22 @@
 (use-package jai-mode
   :ensure nil
   :load-path "~/.config/emacs/local/"
-  :hook ((jai-mode-hook . my/setup-whitespace-handling)))
+  :mode "\\.jai\\'"
+  :hook (jai-mode . my/setup-whitespace-handling))
 
 (use-package odin-mode
   :ensure nil
   :load-path "~/.config/emacs/local/"
-  :hook ((odin-mode-hook . my/setup-whitespace-handling)))
+  :mode "\\.odin\\'"
+  :hook ((odin-mode . my/setup-whitespace-handling)))
 
 (use-package simpc-mode
   :ensure nil
   :load-path "~/.config/emacs/local/"
-  :hook ((simpc-mode-hook . my/setup-whitespace-handling))
   :config
   (add-to-list 'auto-mode-alist '("\\.[hc]\\(pp\\)?\\'" . simpc-mode))
-  (add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode)))
+  (add-to-list 'auto-mode-alist '("\\.[b]\\'" . simpc-mode))
+  (add-hook 'simpc-mode-hook 'my/setup-whitespace-handling))
 
 (use-package lua-mode
   :ensure t
@@ -154,6 +160,18 @@
   (setq magit-keep-region-overlay t)
   (setq magit-auto-revert-mode nil))
 
+(use-package multiple-cursors
+  :ensure t
+  :config
+  (keymap-global-set "C-S-c C-S-c" 'mc/edit-lines)
+  (keymap-global-set "C->"         'mc/mark-next-like-this)
+  (keymap-global-set "C-<"         'mc/mark-previous-like-this)
+  (keymap-global-set "C-c C-<"     'mc/mark-all-like-this)
+  (keymap-global-set "C-."         'mc/mark-all-in-region-regexp))
+
+(use-package ghostel
+  :ensure t)
+
 (use-package emacs
   :custom
   ;; vertico
@@ -196,15 +214,15 @@
         (dolist (font fonts)
           (let ((start (point)))
             (insert (format "%s\n" font))
-            (insert "The quick brown fox jumps over the lazy dog.\n")
+            (insert "int main()\n{\n    int N = 50;\n\n    // Check every number from 1 to N\n    for (int i = 1; i <= N; i++) {\n        if (isPrime(i)) {\n            printf('%d ', i);\n        }\n    }\n\n    return 0;\n}\n")
+            ;; (insert "The quick brown fox jumps over the lazy dog.\n")
             (insert "0123456789 !@#$%^&*() {} []\n\n")
             (put-text-property
              start (- (point) 1)
-             'face `(:family ,font :height 180))))
+             'face `(:family ,font :height 160))))
         (goto-char (point-min))))
     (pop-to-buffer buf)
     (message "Found %d font families" (length fonts))))
-
 
 (defun my/scroll-half-screen-up ()
   "The golden ratio scroll according to me."
@@ -243,7 +261,7 @@
 (defun my/setup-whitespace-handling ()
   "Delete trailing whitespace"
   (interactive)
-  (whitespace-mode 1)
+  ;; (whitespace-mode 1)
   (add-to-list 'write-file-functions 'delete-trailing-whitespace))
 
 (add-hook 'comint-output-filter-functions 'comint-osc-process-output)
@@ -263,13 +281,13 @@
 ;   :config
 ;   (setq org-log-into-drawer t)
 ;   (setq org-todo-keywords
-; '((sequence "TODO(t)" "STRT(s)" "WAIT(w@/!)" "|" "DONE(d!)" "CANCELLED(c@)" )))
+;   '((sequence "TODO(t)" "STRT(s)" "WAIT(w@/!)" "|" "DONE(d!)" "CANCELLED(c@)" )))
 ;   (setq org-todo-keyword-faces
-; 	'(("TODO"	. (:foreground "Pink"		:weight bold))
-; 	  ("DONE"	. (:foreground "PaleGreen"	:weight bold))
-; 	  ("STRT"	. (:inherit outline-6		:weight bold))
-; 	  ("WAIT"	. (:foreground "Yellow"		:weight bold))
-; 	  ("CANCELED"	. (:foreground "Gray"		:weight bold)))))
+;   '(("TODO"	. (:foreground "Pink"		:weight bold))
+;     ("DONE"	. (:foreground "PaleGreen"	:weight bold))
+;     ("STRT"	. (:inherit outline-6		:weight bold))
+;     ("WAIT"	. (:foreground "Yellow"		:weight bold))
+;     ("CANCELED"	. (:foreground "Gray"		:weight bold)))))
 ;
 ; (use-package org-agenda
 ;   :ensure nil
@@ -287,7 +305,7 @@
 ;   (org-default-notes-file "~/org/personal.org")
 ;   (org-agenda-files '("~/org/"))
 ;   (org-capture-templates '(("t" "Task" entry (file+headline "" "Tasks")
-; 			    "* TODO %?\n%u\n%a")
-; 			   ("w" "Task" entry (file+olp+datetree "~/org/work.org")
-; 			    "* TODO %?\nSCHEDULED: %t\n" ))))
+;               "* TODO %?\n%u\n%a")
+;              ("w" "Task" entry (file+olp+datetree "~/org/work.org")
+;               "* TODO %?\nSCHEDULED: %t\n" ))))
 ;; (setenv "GROFF_NO_SGR" "1")

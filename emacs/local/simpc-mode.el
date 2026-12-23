@@ -1,3 +1,5 @@
+;; simpc-mode.el --- Simple mode for C -*- lexical-binding: t; -*-
+
 (require 'subr-x)
 
 (defvar simpc-mode-syntax-table

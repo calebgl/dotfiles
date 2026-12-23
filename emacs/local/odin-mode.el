@@ -227,7 +227,8 @@
 	("\\.\\." . font-lock-constant-face)
 
 	;; Enum values
-	(,(concat "\\(?:\\`\\|[^[:word:]_.]\\)\\.\\(" odin-identifier-rx "\\)\\_>") 1 font-lock-constant-face)
+	;; (,(concat "\\(?:\\`\\|[^[:word:]_.]\\)\\.\\(" odin-identifier-rx "\\)\\_>") 1 font-lock-constant-face)
+	(,(concat "\\(?:\\<\\.\\)\\(" odin-identifier-rx "\\)\\>") 1 font-lock-constant-face)
 
 	;; (,(concat "\\(?:" odin-identifier-rx ".\\)?\\_<\\([[:upper:]][[:word:][:multibyte:]_]*\\)\\_>") 1 font-lock-type-face)
 
